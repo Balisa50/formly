@@ -2,7 +2,7 @@
 
 **Fill once. Apply anywhere.**
 
-Autonomous AI agent that fills any online application form on your behalf. Job applications, scholarship forms, university admissions, visa applications, grants - anything with a form.
+An AI assistant that helps fill in long online forms. It reads each form, matches its fields to details you have already provided, and prepares the entries for you to review before anything is submitted.
 
 ## How It Works
 
