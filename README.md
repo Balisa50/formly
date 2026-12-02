@@ -13,11 +13,11 @@ An AI assistant that helps fill in long online forms. It reads each form, matche
 3. **Field matching** - An LLM matches form fields to your profile data by meaning rather than by exact label, so "Academic Background" reaches education and "Previous Employment" reaches work history.
 
 4. **Conversational gap filling** - When information is missing, Formly asks naturally:
-   > "This scholarship wants your National ID number - I don't have that yet. What is it?"
+   > "This form asks for your phone number - I don't have that yet. What is it?"
 
    Every answer is saved permanently. The same question is never asked twice.
 
-5. **Essay generation** - For personal statements and open-ended questions, Formly drafts a response that references the specific opportunity and the background already in your profile.
+5. **Draft answers** - For open-ended questions, Formly can suggest a draft from the details already in your profile. Drafts are a starting point for the user to rewrite in their own words, not a finished answer.
 
 6. **Human review gate** - Full preview of every filled field before anything is submitted. Edit any answer. You explicitly approve.
 
@@ -38,7 +38,7 @@ formly/
         vision_agent.py    # Screenshot fallback when the DOM is unreadable
         matcher.py         # LLM semantic field matching
         gap_filler.py      # Conversational Q&A for missing data
-        essay_writer.py    # Essay and personal statement generation
+        essay_writer.py    # Draft suggestions for open-ended questions
         form_filler.py     # Playwright form filling and submission
     dashboard/             # Next.js UI
         app/profile/       # Profile management
@@ -54,14 +54,14 @@ A form will always contain something the profile has never seen. The options are
 - **One question at a time**, rather than a list of thirty at the start
 - **The question names the form**, so it is clear what the answer is for
 - **Answers are written back to the profile**, so the same field is only ever asked once
-- **The profile grows with use.** By the sixth form there is usually nothing left to ask
+- **The profile grows with use**, so later forms need fewer questions
 
 ### Database Design
 
 The profile DB uses a hybrid approach:
 - **Key-value `profile` table** - Absorbs any field type without schema changes. When a new form asks for "emergency contact phone", it gets stored as a new key.
 - **Structured tables** for work, education, skills - These are naturally one-to-many and benefit from their own schema.
-- **Essay archive** - Every generated essay is saved for style consistency and reference.
+- **Draft archive** - Suggested drafts are saved for reference.
 - **Application log** - Full submission history with field snapshots.
 
 ## Quick Start
@@ -85,25 +85,14 @@ streamlit run app.py
 
 ## Demo Walkthrough
 
-### Filling a Scholarship Application
+### Filling a job application
 
-1. **Upload CV** on the Profile page. Formly extracts 3 jobs, 2 degrees, 12 skills automatically.
-
-2. **Paste the scholarship URL** on Fill Form. Formly scans and finds 18 fields.
-
-3. **Auto-match**: Name, email, phone, nationality, education - all filled from profile. 12 fields matched instantly.
-
-4. **Gap filling conversation**:
-   - "This scholarship asks for your CGPA - I couldn't find it in your CV. Can you provide it?" → User answers "3.7/4.0" → Saved permanently.
-   - "They want to know your household income range. Options are: Below $10,000, $10,000-$30,000, $30,000-$50,000, Above $50,000. Which one?" → User picks → Saved.
-
-5. **Essay generation**: "Why do you deserve this scholarship?" - Formly writes a 500-word response referencing the user's specific achievements, the scholarship organization's mission, and their career goals. User edits two sentences and approves.
-
-6. **Preview**: All 18 fields shown with confidence indicators (green/yellow/red). User approves.
-
-7. **Submit**: Playwright fills the form and clicks submit. Application logged in History.
-
-Next time the user applies for something, Formly already knows their CGPA and income range. The profile grows smarter with every use.
+1. **Upload a CV** on the Profile page. Formly extracts work history, education and skills.
+2. **Paste the application URL** on Fill Form. Formly scans the page and lists its fields.
+3. **Matching**: name, email, phone, education and similar fields are filled from the profile.
+4. **Gap filling**: for anything missing, Formly asks one question at a time and saves the answer to the profile.
+5. **Review**: every filled field is shown with a confidence indicator. The user edits anything that is wrong and approves.
+6. **Submit**: only after approval does Playwright fill and submit the form. The application is logged in History.
 
 ## Environment Variables
 
@@ -115,7 +104,7 @@ Next time the user applies for something, Formly already knows their CGPA and in
 
 - **Streamlit** - Chat UI and dashboard
 - **Playwright** - Browser automation for form reading and submission
-- **Groq LLaMA 3.3 70B** - CV parsing, semantic matching, essay writing
+- **Groq LLaMA 3.3 70B** - CV parsing, semantic matching, draft suggestions
 - **PyPDF2** - PDF text extraction
 - **SQLite** - Persistent profile database
 
